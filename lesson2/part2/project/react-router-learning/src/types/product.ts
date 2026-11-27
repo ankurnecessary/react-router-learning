@@ -11,3 +11,5 @@ export type ProductsResponse = {
   skip: number;
   limit: number;
 };
+
+export type ProductsLoaderData = ProductsResponse & { page: number };

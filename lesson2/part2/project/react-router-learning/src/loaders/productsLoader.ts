@@ -1,10 +1,10 @@
 import type { LoaderFunctionArgs } from 'react-router';
-import type { ProductsResponse } from '../types/product';
+import type { ProductsLoaderData, ProductsResponse } from '../types/product';
 import parsePage from '../utils/parsePage';
 
 const productsLoader = async ({
   request,
-}: LoaderFunctionArgs): Promise<ProductsResponse> => {
+}: LoaderFunctionArgs): Promise<ProductsLoaderData> => {
   const limit = 10;
 
   const url = new URL(request.url);
@@ -25,7 +25,12 @@ const productsLoader = async ({
     });
   }
 
-  return response.json();
+  const data: ProductsResponse = await response.json();
+  return {
+    ...data,
+    limit,
+    page,
+  };
 };
 
 export default productsLoader;
