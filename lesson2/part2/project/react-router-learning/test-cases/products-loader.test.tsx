@@ -3,9 +3,10 @@ import {
   RouterProvider,
   type InitialEntry,
 } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '../src/routes/DataRoutes';
 import { render, screen } from '@testing-library/react';
+import type { ProductsResponse } from '../src/types/product';
 
 const renderRoute = (initialEntries: InitialEntry[]) => {
   const router = createMemoryRouter(routes, { initialEntries });
@@ -13,11 +14,44 @@ const renderRoute = (initialEntries: InitialEntry[]) => {
   return router;
 };
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe('ApiProducts', () => {
-  it("should load products' list via /products/api-products?page=1", async () => {
+  it('should load product list via /products/api-products?page=1', async () => {
+    const mockData: ProductsResponse = {
+      products: [
+        {
+          id: 1,
+          title: 'Test Product 1',
+          price: 100,
+          thumbnail: 'product-1.jpg',
+        },
+        {
+          id: 2,
+          title: 'Test Product 2',
+          price: 200,
+          thumbnail: 'product-2.jpg',
+        },
+      ],
+      total: 20,
+      skip: 0,
+      limit: 10,
+    };
+
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        new Response(JSON.stringify(mockData), {
+          status: 200,
+          headers: { 'Content-type': 'application/json' },
+        }),
+      );
+
     renderRoute(['/products/api-products?page=1']);
     expect(
-      await screen.findByText('Essence Mascara Lash Princess'),
+      await screen.findByText('Test Product 1'),
     ).toBeInTheDocument();
   });
 });
