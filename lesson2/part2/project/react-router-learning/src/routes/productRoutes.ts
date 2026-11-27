@@ -10,6 +10,7 @@ import ProductErrorDemo from '../pages/ProductErrorDemo';
 import Products from '../pages/Products';
 import ProductsLayout from '../pages/ProductsLayout';
 import RenderErrorDemo from '../pages/RenderErrorDemo';
+import InitialLoadingPage from '../pages/InitialLoadingPage';
 
 export const productRoutes: RouteObject = {
   path: 'products',
@@ -21,6 +22,7 @@ export const productRoutes: RouteObject = {
       path: 'api-products',
       Component: ApiProducts,
       loader: productsLoader,
+      HydrateFallback: InitialLoadingPage
     },
     { path: 'new', Component: CreateProduct },
     { path: ':productId', Component: ProductDetails },

@@ -10,11 +10,13 @@ import AppErrorPage from '../pages/errors/AppErrorPage';
 import { productRoutes } from './productRoutes';
 import { orderRoutes } from './orderRoutes';
 import { legacyRoutes } from './legacyRoutes';
+// import InitialLoadingPage from '../pages/InitialLoadingPage';
 
 export const routes: RouteObject[] = [
   {
     Component: PageTemplate,
     ErrorBoundary: AppErrorPage,
+    // HydrateFallback: InitialLoadingPage,
     children: [
       { path: '/', Component: Home },
       productRoutes,
