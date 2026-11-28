@@ -27,39 +27,12 @@ afterEach(() => {
 
 describe('ApiProducts', () => {
   it('should load product list via /products/api-products?page=1', async () => {
-    const mockData: ProductsResponse = {
-      products: [
-        {
-          id: 1,
-          title: 'Test Product 1',
-          price: 100,
-          thumbnail: 'product-1.jpg',
-        },
-        {
-          id: 2,
-          title: 'Test Product 2',
-          price: 200,
-          thumbnail: 'product-2.jpg',
-        },
-      ],
-      total: 20,
-      skip: 0,
-      limit: 10,
-    };
-
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify(mockData), {
-        status: 200,
-        headers: { 'Content-type': 'application/json' },
-      }),
-    );
-
     renderRoute(['/products/api-products?page=1']);
 
-    expect(await screen.findByText('Test Product 1')).toBeInTheDocument();
-    expect(screen.getByText('Test Product 2')).toBeInTheDocument();
+    expect(await screen.findByText('Product 1')).toBeInTheDocument();
+    expect(screen.getByText('Product 2')).toBeInTheDocument();
 
-    expect(fetchMock).toHaveBeenCalledWith(
+    expect(mockProductsFetch).toHaveBeenCalledWith(
       `https://dummyjson.com/products?limit=10&skip=0`,
       expect.objectContaining({
         signal: expect.any(AbortSignal),
@@ -67,5 +40,88 @@ describe('ApiProducts', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+  });
+
+  it('should load page 2 when next button is clicked on page 1', async () => {
+    const user = userEvent.setup();
+    const router = renderRoute(['/products/api-products?page=1']);
+
+    expect(
+      await screen.findByRole('button', { name: 'Next' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(
+      await screen.findByText('Product 11', { exact: true }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Product 20', { exact: true })).toBeInTheDocument();
+
+    const { pathname, search } = router.state.location;
+    expect(pathname + search).toBe('/products/api-products?page=2');
+
+    expect(mockProductsFetch).toHaveBeenLastCalledWith(
+      'https://dummyjson.com/products?limit=10&skip=10',
+      expect.objectContaining({
+        signal: expect.any(AbortSignal),
+      }),
+    );
+  });
+
+  it('should take control to page 1 when previous button is clicked on page 2', async () => {
+    const user = userEvent.setup();
+    const router = renderRoute(['/products/api-products?page=2']);
+
+    expect(
+      await screen.findByRole('button', { name: 'Previous' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Previous' }));
+
+    expect(await screen.findByText('Product 1')).toBeInTheDocument();
+    expect(screen.getByText('Product 10')).toBeInTheDocument();
+
+    const { pathname, search } = router.state.location;
+    expect(pathname + search).toBe('/products/api-products?page=1');
+
+    expect(mockProductsFetch).toHaveBeenLastCalledWith(
+      'https://dummyjson.com/products?limit=10&skip=0',
+      expect.objectContaining({
+        signal: expect.any(AbortSignal),
+      }),
+    );
+  });
+
+  it('should keep next button disabled on the last page', async () => {
+    renderRoute(['/products/api-products?page=3']);
+
+    expect(await screen.findByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(
+      await screen.findByRole('button', { name: 'Previous' }),
+    ).toBeEnabled();
+
+    expect(screen.getByText('Product 21', { exact: true })).toBeInTheDocument();
+    expect(screen.getByText('Product 25', { exact: true })).toBeInTheDocument();
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+
+    expect(mockProductsFetch).toHaveBeenLastCalledWith(
+      'https://dummyjson.com/products?limit=10&skip=20',
+      expect.objectContaining({
+        signal: expect.any(AbortSignal),
+      }),
+    );
+  });
+
+  it('should load page 1 when invalid page value is passed in URL', async () => {
+    renderRoute(['/products/api-products?page=invalid_page']);
+    expect(await screen.findByText('Product 1')).toBeInTheDocument();
+    expect(await screen.findByText('Product 10')).toBeInTheDocument();
+    expect(mockProductsFetch).toHaveBeenLastCalledWith(
+      'https://dummyjson.com/products?limit=10&skip=0',
+      expect.objectContaining({
+        signal: expect.any(AbortSignal),
+      }),
+    );
   });
 });
