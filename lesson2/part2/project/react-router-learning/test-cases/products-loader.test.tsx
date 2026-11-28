@@ -40,18 +40,25 @@ describe('ApiProducts', () => {
       limit: 10,
     };
 
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(
-        new Response(JSON.stringify(mockData), {
-          status: 200,
-          headers: { 'Content-type': 'application/json' },
-        }),
-      );
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(mockData), {
+        status: 200,
+        headers: { 'Content-type': 'application/json' },
+      }),
+    );
 
     renderRoute(['/products/api-products?page=1']);
-    expect(
-      await screen.findByText('Test Product 1'),
-    ).toBeInTheDocument();
+
+    expect(await screen.findByText('Test Product 1')).toBeInTheDocument();
+    expect(screen.getByText('Test Product 2')).toBeInTheDocument();
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      `https://dummyjson.com/products?limit=10&skip=0`,
+      expect.objectContaining({
+        signal: expect.any(AbortSignal),
+      }),
+    );
+
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
   });
 });
