@@ -3,10 +3,11 @@ import {
   RouterProvider,
   type InitialEntry,
 } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '../src/routes/DataRoutes';
 import { render, screen } from '@testing-library/react';
-import type { ProductsResponse } from '../src/types/product';
+import { mockProductsFetch } from './mocks/mockProductsFetch';
+import { userEvent } from '@testing-library/user-event';
 
 const renderRoute = (initialEntries: InitialEntry[]) => {
   const router = createMemoryRouter(routes, { initialEntries });
@@ -14,8 +15,14 @@ const renderRoute = (initialEntries: InitialEntry[]) => {
   return router;
 };
 
+beforeEach(() => {
+  mockProductsFetch.mockClear();
+
+  vi.stubGlobal('fetch', mockProductsFetch);
+});
+
 afterEach(() => {
-  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('ApiProducts', () => {
