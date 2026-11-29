@@ -113,15 +113,28 @@ describe('ApiProducts', () => {
     );
   });
 
-  it('should load page 1 when invalid page value is passed in URL', async () => {
-    renderRoute(['/products/api-products?page=invalid_page']);
-    expect(await screen.findByText('Product 1')).toBeInTheDocument();
-    expect(await screen.findByText('Product 10')).toBeInTheDocument();
-    expect(mockProductsFetch).toHaveBeenLastCalledWith(
-      'https://dummyjson.com/products?limit=10&skip=0',
-      expect.objectContaining({
-        signal: expect.any(AbortSignal),
-      }),
-    );
-  });
+  it.each(['0', '-1', 'abc', '1.5'])(
+    'should fall back to page 1 for page=%s',
+    async (invalidPage) => {
+      renderRoute([`/products/api-products?page=${invalidPage}`]);
+
+      expect(
+        await screen.findByText('Product 1', { exact: true }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('Product 10', { exact: true }),
+      ).toBeInTheDocument();
+
+      expect(screen.getByText('Page 1', { exact: true })).toBeInTheDocument();
+
+      expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+
+      expect(mockProductsFetch).toHaveBeenLastCalledWith(
+        'https://dummyjson.com/products?limit=10&skip=0',
+        expect.objectContaining({
+          signal: expect.any(AbortSignal),
+        }),
+      );
+    },
+  );
 });
