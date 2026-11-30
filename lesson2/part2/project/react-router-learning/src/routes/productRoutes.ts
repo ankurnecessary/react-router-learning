@@ -11,6 +11,8 @@ import Products from '../pages/Products';
 import ProductsLayout from '../pages/ProductsLayout';
 import RenderErrorDemo from '../pages/RenderErrorDemo';
 import InitialLoadingPage from '../pages/InitialLoadingPage';
+import { createProductAction } from '../actions/createProductAction';
+import CreateApiProduct from '../pages/CreateApiProduct';
 
 export const productRoutes: RouteObject = {
   path: 'products',
@@ -22,7 +24,12 @@ export const productRoutes: RouteObject = {
       path: 'api-products',
       Component: ApiProducts,
       loader: productsLoader,
-      HydrateFallback: InitialLoadingPage
+      HydrateFallback: InitialLoadingPage,
+    },
+    {
+      path: 'api-products/new',
+      Component: CreateApiProduct,
+      action: createProductAction,
     },
     { path: 'new', Component: CreateProduct },
     { path: ':productId', Component: ProductDetails },
