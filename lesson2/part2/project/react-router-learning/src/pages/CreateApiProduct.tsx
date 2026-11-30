@@ -1,5 +1,5 @@
 import { Form, useActionData } from 'react-router';
-import { createProductAction } from '../actions/createProductAction';
+import type { createProductAction } from '../actions/createProductAction';
 
 const CreateApiProduct = () => {
   const data = useActionData<typeof createProductAction>();
@@ -13,7 +13,7 @@ const CreateApiProduct = () => {
 
         <div>
           <label htmlFor='price'>Price</label>
-          <input id='price' name='price' type='number' />
+          <input id='price' name='price' type='number' min='0.01' step='0.01' />
         </div>
 
         <div>
