@@ -8,7 +8,7 @@ const CreateApiProduct = () => {
 
   return (
     <>
-      <Form method='post'>
+      <Form method='post' noValidate>
         <div>
           <label htmlFor='title'>Title</label>
           <input
