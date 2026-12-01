@@ -63,11 +63,11 @@ const CreateApiProduct = () => {
         <button type='submit'>Create product</button>
       </Form>
       {data?.success === true && (
-        <>
+        <div style={{color: 'green', border: '4px solid green'}}>
           <p>Submitted title: {String(data.product.title)}</p>
           <p>Submitted price: {String(data.product.price)}</p>
           <p>Submitted description: {String(data.product.description)}</p>
-        </>
+        </div>
       )}
     </>
   );

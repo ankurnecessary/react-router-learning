@@ -29,5 +29,32 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
     return data({ success: false as const, errors }, { status: 400 });
   }
 
-  return { success: true as const, product: { title, price, description } };
+  const response = await fetch('https://dummyjson.com/product/add', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      title,
+      price,
+      description,
+    }),
+    signal: request.signal,
+  });
+
+  if (!response.ok) {
+    throw new Response('Cannot create product', {
+      status: response.status,
+      statusText: response.statusText,
+    });
+  }
+
+  const product: {
+    id: number;
+    title: string;
+    price: string;
+    description: string;
+  } = await response.json();
+
+  return { success: true as const, product };
 };
