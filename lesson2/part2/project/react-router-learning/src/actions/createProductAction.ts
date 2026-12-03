@@ -29,7 +29,7 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
     return data({ success: false as const, errors }, { status: 400 });
   }
 
-  const response = await fetch('https://dummyjson.com/product/add', {
+  const response = await fetch('https://dummyjson.com/products/add', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -41,6 +41,12 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
     }),
     signal: request.signal,
   });
+
+  // Trying to induce error to test the error state
+  // const response = new Response(JSON.stringify('Server error'), {
+  //   status: 503,
+  //   statusText: 'Server broken'
+  // })
 
   if (!response.ok) {
     throw new Response('Cannot create product', {

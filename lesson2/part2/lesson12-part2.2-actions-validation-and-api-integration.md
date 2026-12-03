@@ -20,7 +20,62 @@ But when you use throw new Response(...), it will load the nearest error boundar
 
 Q3. Why do we check rawPrice separately instead of simply using Number(formData.get('price'))?
 
-A3.Don't know...
+A3. Consider the following:
+
+```
+Number('');       // 0
+Number('   ');    // 0
+Number(null);     // 0
+Number('0');      // 0
+Number('abc');    // NaN
+Number('99.99');  // 99.99
+```
+
+JavaScript converts an empty string, whitespace and null into zero.
+
+Once you've converted the value, you can no longer distinguish between a missing price and a deliberately entered zero.
+
+Now consider your validation:
+
+```
+if (
+  !rawPrice ||
+  !Number.isFinite(price) ||
+  price <= 0
+) {
+  errors.price = 'Enter a valid price greater than 0';
+}
+```
+
+Each condition has a separate responsibility.
+
+| Condition               | Purpose                            |
+| ----------------------- | ---------------------------------- |
+| !rawPrice               | Reject missing or empty input      |
+| !Number.isFinite(price) | Reject NaN, Infinity and -Infinity |
+| price <= 0              | Reject zero and negative prices    |
+
+Because you already reject prices less than or equal to zero, the !rawPrice condition is technically redundant here.
+
+This would also satisfy your current validation requirements:
+
+```
+if (!Number.isFinite(price) || price <= 0) {
+  errors.price = 'Enter a valid price greater than 0';
+}
+```
+
+But suppose we wanted to allow free products with a price of zero.
+
+```
+if (!Number.isFinite(price) || price < 0) {
+  errors.price = 'Enter a valid price';
+}
+```
+
+Now an empty input would incorrectly pass validation because Number('') is 0.
+
+That is when checking rawPrice becomes essential.
 
 Q4. What advantage does success: true as const provide when consuming action data in TypeScript?
 
@@ -117,7 +172,7 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
     return data({ success: false as const, errors }, { status: 400 });
   }
 
-  const response = await fetch('https://dummyjson.com/product/add', {
+  const response = await fetch('https://dummyjson.com/products/add', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -140,7 +195,7 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
   const product: {
     id: number;
     title: string;
-    price: string;
+    price: number;
     description: string;
   } = await response.json();
 
@@ -172,7 +227,7 @@ const CreateApiProduct = () => {
             aria-describedby={errors?.title ? 'title-error' : undefined}
           />
           {errors?.title && (
-            <p id='title-error' style={{ color: 'red' }}>
+            <p id='title-error' role='alert' style={{ color: 'red' }}>
               {errors.title}
             </p>
           )}
@@ -190,7 +245,7 @@ const CreateApiProduct = () => {
             aria-describedby={errors?.price ? 'price-error' : undefined}
           />
           {errors?.price && (
-            <p id='price-error' style={{ color: 'red' }}>
+            <p id='price-error' role='alert' style={{ color: 'red' }}>
               {errors.price}
             </p>
           )}
@@ -207,7 +262,7 @@ const CreateApiProduct = () => {
             }
           />
           {errors?.description && (
-            <p id='description-error' style={{ color: 'red' }}>
+            <p id='description-error' role='alert' style={{ color: 'red' }}>
               {errors.description}
             </p>
           )}
@@ -216,7 +271,7 @@ const CreateApiProduct = () => {
         <button type='submit'>Create product</button>
       </Form>
       {data?.success === true && (
-        <div style={{color: 'green', border: '4px solid green'}}>
+        <div role='status' style={{color: 'green', border: '4px solid green'}}>
           <p>Submitted title: {String(data.product.title)}</p>
           <p>Submitted price: {String(data.product.price)}</p>
           <p>Submitted description: {String(data.product.description)}</p>

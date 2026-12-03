@@ -12,18 +12,25 @@ const PageTemplate = () => {
           Home
         </NavLink>
         <NavLink
-          to='/products'
-          className={({ isActive }) => (isActive ? 'active' : '')}
-          end
-        >
-          Products
-        </NavLink>
-        <NavLink
           to='/products/api-products'
           className={({ isActive }) => (isActive ? 'active' : '')}
           end
         >
           API Products
+        </NavLink>
+        <NavLink
+          to='/products/api-products/new'
+          className={({ isActive }) => (isActive ? 'active' : '')}
+          end
+        >
+          Create API Products
+        </NavLink>
+        <NavLink
+          to='/products'
+          className={({ isActive }) => (isActive ? 'active' : '')}
+          end
+        >
+          Products
         </NavLink>
         <NavLink
           to='/products/new'
