@@ -93,4 +93,78 @@ describe('CreateApiProduct', () => {
     // fetch() should  not be called
     expect(mockFetch).not.toHaveBeenCalled();
   });
+
+  it('should create a product when valid data is submitted', async () => {
+    const user = userEvent.setup();
+
+    const mockCreatedProduct = {
+      id: 195,
+      title: 'Wireless Keyboard',
+      price: 99.99,
+      description: 'Mechanical wireless keyboard',
+    };
+
+    // Impersonating fake successfull fetch request's response
+    mockFetch.mockResolvedValueOnce(
+      Response.json(mockCreatedProduct, {
+        status: 201,
+      }),
+    );
+
+    // load /products/api-products/new
+    const route = renderRoute(['/products/api-products/new']);
+
+    // Type 'Wireless Keyboard' in title field
+    await user.type(
+      await screen.findByLabelText('Title'),
+      mockCreatedProduct.title,
+    );
+
+    // Type '99.99' in price field
+    await user.type(
+      screen.getByLabelText('Price'),
+      String(mockCreatedProduct.price),
+    );
+
+    // Type 'Mechanical wireless keyboard' in description
+    await user.type(
+      screen.getByLabelText('Description'),
+      mockCreatedProduct.description,
+    );
+
+    // Click button with name 'Create product'
+    await user.click(screen.getByRole('button', { name: /Create product/i }));
+
+    // Expect text 'Submitted title: Wireless Keyboard' in doc
+    expect(
+      await screen.findByText(`Submitted title: ${mockCreatedProduct.title}`),
+    ).toBeInTheDocument();
+
+    // Expect text 'Submitted price: 99.99' in doc
+    expect(
+      screen.getByText(`Submitted price: ${mockCreatedProduct.price}`),
+    ).toBeInTheDocument();
+
+    // Expect fetch() has been called with certain values
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      'https://dummyjson.com/products/add',
+      expect.objectContaining({
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: 'Wireless Keyboard',
+          price: 99.99,
+          description: 'Mechanical wireless keyboard',
+        }),
+        signal: expect.any(AbortSignal),
+      }),
+    );
+
+    // User will stay on the same route
+    expect(route.state.location.pathname).toBe('/products/api-products/new');
+  });
 });
