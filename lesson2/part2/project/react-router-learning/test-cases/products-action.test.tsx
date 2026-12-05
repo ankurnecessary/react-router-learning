@@ -25,6 +25,37 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+type ProductFormValues = {
+  title: string;
+  price: string;
+  description: string;
+};
+
+/**
+ * To fill product form to create a product
+ * @param user ReturnType<typeof userEvent.setup>
+ * @param values ProductFormValues
+ */
+const fillProductForm = async (
+  user: ReturnType<typeof userEvent.setup>,
+  values: ProductFormValues,
+) => {
+  // Type 'Wireless Keyboard' in title field
+  await user.type(await screen.findByLabelText('Title'), values.title);
+
+  // Type '99.99' in price field
+  await user.type(screen.getByLabelText('Price'), String(values.price));
+
+  // Type 'Mechanical wireless keyboard' in description
+  await user.type(screen.getByLabelText('Description'), values.description);
+};
+
+const inputValues: ProductFormValues = {
+  title: 'Wireless Keyboard',
+  price: '99.99',
+  description: 'Mechanical wireless keyboard',
+};
+
 describe('CreateApiProduct', () => {
   it('should display validation errors when form is empty', async () => {
     const user = userEvent.setup();
@@ -114,23 +145,7 @@ describe('CreateApiProduct', () => {
     // load /products/api-products/new
     const route = renderRoute(['/products/api-products/new']);
 
-    // Type 'Wireless Keyboard' in title field
-    await user.type(
-      await screen.findByLabelText('Title'),
-      mockCreatedProduct.title,
-    );
-
-    // Type '99.99' in price field
-    await user.type(
-      screen.getByLabelText('Price'),
-      String(mockCreatedProduct.price),
-    );
-
-    // Type 'Mechanical wireless keyboard' in description
-    await user.type(
-      screen.getByLabelText('Description'),
-      mockCreatedProduct.description,
-    );
+    await fillProductForm(user, inputValues);
 
     // Click button with name 'Create product'
     await user.click(screen.getByRole('button', { name: /Create product/i }));
@@ -186,13 +201,6 @@ describe('CreateApiProduct', () => {
   it('should load error boundary when server error takes place', async () => {
     const user = userEvent.setup();
 
-    const mockCreatedProduct = {
-      id: 195,
-      title: 'Wireless Keyboard',
-      price: 99.99,
-      description: 'Mechanical wireless keyboard',
-    };
-
     // Impersonating fake server error
     mockFetch.mockResolvedValueOnce(
       Response.json(
@@ -207,23 +215,7 @@ describe('CreateApiProduct', () => {
     // load /products/api-products/new
     renderRoute(['/products/api-products/new']);
 
-    // Type 'Wireless Keyboard' in title field
-    await user.type(
-      await screen.findByLabelText('Title'),
-      mockCreatedProduct.title,
-    );
-
-    // Type '99.99' in price field
-    await user.type(
-      screen.getByLabelText('Price'),
-      String(mockCreatedProduct.price),
-    );
-
-    // Type 'Mechanical wireless keyboard' in description
-    await user.type(
-      screen.getByLabelText('Description'),
-      mockCreatedProduct.description,
-    );
+    await fillProductForm(user, inputValues);
 
     // Click button with name 'Create product'
     await user.click(screen.getByRole('button', { name: /Create product/i }));
@@ -258,36 +250,13 @@ describe('CreateApiProduct', () => {
   it("should load error boundary with message 'Something went wrong' when network error takes place", async () => {
     const user = userEvent.setup();
 
-    const mockCreatedProduct = {
-      id: 195,
-      title: 'Wireless Keyboard',
-      price: 99.99,
-      description: 'Mechanical wireless keyboard',
-    };
-
     // Impersonating fake network error
     mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
 
     // load /products/api-products/new
     renderRoute(['/products/api-products/new']);
 
-    // Type 'Wireless Keyboard' in title field
-    await user.type(
-      await screen.findByLabelText('Title'),
-      mockCreatedProduct.title,
-    );
-
-    // Type '99.99' in price field
-    await user.type(
-      screen.getByLabelText('Price'),
-      String(mockCreatedProduct.price),
-    );
-
-    // Type 'Mechanical wireless keyboard' in description
-    await user.type(
-      screen.getByLabelText('Description'),
-      mockCreatedProduct.description,
-    );
+    await fillProductForm(user, inputValues);
 
     // Click button with name 'Create product'
     await user.click(screen.getByRole('button', { name: /Create product/i }));
