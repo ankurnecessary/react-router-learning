@@ -183,7 +183,7 @@ describe('CreateApiProduct', () => {
     expect(route.state.location.pathname).toBe('/products/api-products/new');
   });
 
-  it('should load error boundary when HTTP status of fetch() response is 503', async () => {
+  it('should load error boundary when server error takes place', async () => {
     const user = userEvent.setup();
 
     const mockCreatedProduct = {
@@ -250,6 +250,65 @@ describe('CreateApiProduct', () => {
 
     // Expect error message body to be 'Cannot create product'
     expect(screen.getByText('Cannot create product')).toBeInTheDocument();
+
+    // Expect any <form /> not to be loaded on screen
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+  });
+
+  it("should load error boundary with message 'Something went wrong' when network error takes place", async () => {
+    const user = userEvent.setup();
+
+    const mockCreatedProduct = {
+      id: 195,
+      title: 'Wireless Keyboard',
+      price: 99.99,
+      description: 'Mechanical wireless keyboard',
+    };
+
+    // Impersonating fake network error
+    mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    // load /products/api-products/new
+    renderRoute(['/products/api-products/new']);
+
+    // Type 'Wireless Keyboard' in title field
+    await user.type(
+      await screen.findByLabelText('Title'),
+      mockCreatedProduct.title,
+    );
+
+    // Type '99.99' in price field
+    await user.type(
+      screen.getByLabelText('Price'),
+      String(mockCreatedProduct.price),
+    );
+
+    // Type 'Mechanical wireless keyboard' in description
+    await user.type(
+      screen.getByLabelText('Description'),
+      mockCreatedProduct.description,
+    );
+
+    // Click button with name 'Create product'
+    await user.click(screen.getByRole('button', { name: /Create product/i }));
+
+    // Expect fetch() has been called with certain values
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    //***START: Alternative 2***
+    const [url, options] = mockFetch.mock.calls[0];
+    expect(url).toBe('https://dummyjson.com/products/add');
+    expect(JSON.parse(options?.body as string)).toEqual({
+      price: 99.99,
+      title: 'Wireless Keyboard',
+      description: 'Mechanical wireless keyboard',
+    });
+    //***END: Alternative 2***
+
+    // Expect error boundary to load certain heading with text
+    expect(
+      await screen.findByRole('heading', { name: 'Something went wrong!' }),
+    ).toBeInTheDocument();
 
     // Expect any <form /> not to be loaded on screen
     expect(screen.queryByRole('form')).not.toBeInTheDocument();
