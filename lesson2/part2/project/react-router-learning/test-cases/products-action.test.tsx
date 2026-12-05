@@ -148,6 +148,10 @@ describe('CreateApiProduct', () => {
     // Expect fetch() has been called with certain values
     expect(mockFetch).toHaveBeenCalledTimes(1);
 
+    // We can use between Alternative 1 and Alternative 2
+    // Alternative 2 is better because JSON.stringify(...) needs the same order of keys in object in both places. 
+
+    //***START: Alternative 1***
     expect(mockFetch).toHaveBeenCalledWith(
       'https://dummyjson.com/products/add',
       expect.objectContaining({
@@ -163,6 +167,17 @@ describe('CreateApiProduct', () => {
         signal: expect.any(AbortSignal),
       }),
     );
+    //***END: Alternative 1***
+
+    //***START: Alternative 2***
+    const [url, options] = mockFetch.mock.calls[0];
+    expect(url).toBe('https://dummyjson.com/products/add');
+    expect(JSON.parse(options?.body as string)).toEqual({
+      price: 99.99,
+      title: 'Wireless Keyboard',
+      description: 'Mechanical wireless keyboard',
+    });
+    //***END: Alternative 2***
 
     // User will stay on the same route
     expect(route.state.location.pathname).toBe('/products/api-products/new');
