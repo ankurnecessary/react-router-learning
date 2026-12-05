@@ -149,7 +149,7 @@ describe('CreateApiProduct', () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
 
     // We can use between Alternative 1 and Alternative 2
-    // Alternative 2 is better because JSON.stringify(...) needs the same order of keys in object in both places. 
+    // Alternative 2 is better because JSON.stringify(...) needs the same order of keys in object in both places.
 
     //***START: Alternative 1***
     expect(mockFetch).toHaveBeenCalledWith(
@@ -181,5 +181,74 @@ describe('CreateApiProduct', () => {
 
     // User will stay on the same route
     expect(route.state.location.pathname).toBe('/products/api-products/new');
+  });
+
+  it('should load error boundary when HTTP status of fetch() response is 503', async () => {
+    const user = userEvent.setup();
+
+    const mockCreatedProduct = {
+      id: 195,
+      title: 'Wireless Keyboard',
+      price: 99.99,
+      description: 'Mechanical wireless keyboard',
+    };
+
+    // Impersonating fake server error
+    mockFetch.mockResolvedValueOnce(
+      Response.json(
+        { message: 'Service unavailable' },
+        {
+          status: 503,
+          statusText: 'Service unavailable',
+        },
+      ),
+    );
+
+    // load /products/api-products/new
+    renderRoute(['/products/api-products/new']);
+
+    // Type 'Wireless Keyboard' in title field
+    await user.type(
+      await screen.findByLabelText('Title'),
+      mockCreatedProduct.title,
+    );
+
+    // Type '99.99' in price field
+    await user.type(
+      screen.getByLabelText('Price'),
+      String(mockCreatedProduct.price),
+    );
+
+    // Type 'Mechanical wireless keyboard' in description
+    await user.type(
+      screen.getByLabelText('Description'),
+      mockCreatedProduct.description,
+    );
+
+    // Click button with name 'Create product'
+    await user.click(screen.getByRole('button', { name: /Create product/i }));
+
+    // Expect fetch() has been called with certain values
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    //***START: Alternative 2***
+    const [url, options] = mockFetch.mock.calls[0];
+    expect(url).toBe('https://dummyjson.com/products/add');
+    expect(JSON.parse(options?.body as string)).toEqual({
+      price: 99.99,
+      title: 'Wireless Keyboard',
+      description: 'Mechanical wireless keyboard',
+    });
+    //***END: Alternative 2***
+
+    // Expect error message heading to be '503 Service unavailable'
+    expect(
+      await screen.findByRole('heading', {
+        name: '503 Service unavailable',
+      }),
+    );
+
+    // Expect error message body to be 'Cannot create product'
+    expect(screen.getByText('Cannot create product')).toBeInTheDocument();
   });
 });
