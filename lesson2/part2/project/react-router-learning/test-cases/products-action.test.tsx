@@ -125,6 +125,53 @@ describe('CreateApiProduct', () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
+  it.each(['0', '-1'])(
+    'should display validation error message for price="%s"',
+    async (invalidPrice) => {
+      const user = userEvent.setup();
+
+      // render create product form
+      const route = renderRoute(['/products/api-products/new']);
+
+      await fillProductForm(user, {
+        ...inputValues,
+        price: invalidPrice,
+      });
+
+      // click 'create product' button
+      await user.click(screen.getByRole('button', { name: /create product/i }));
+
+      // expect validation message 'Enter a valid price greater than 0' in the document
+      expect(
+        await screen.findByText('Enter a valid price greater than 0'),
+      ).toBeInTheDocument();
+
+      expect(screen.getByLabelText('Price')).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      );
+
+      expect(screen.getByLabelText('Price')).toHaveAttribute(
+        'aria-describedby',
+        'price-error',
+      );
+
+      // expect title remain as is
+      expect(screen.getByLabelText('Title')).toHaveValue(inputValues.title);
+
+      // expect description remain as is
+      expect(screen.getByLabelText('Description')).toHaveValue(
+        inputValues.description,
+      );
+
+      // fetch() is not called
+      expect(mockFetch).not.toHaveBeenCalled();
+
+      // route will stay on '/products/api-products/new'
+      expect(route.state.location.pathname).toBe('/products/api-products/new');
+    },
+  );
+
   it('should create a product when valid data is submitted', async () => {
     const user = userEvent.setup();
 
