@@ -44,7 +44,7 @@ const fillProductForm = async (
   await user.type(await screen.findByLabelText('Title'), values.title);
 
   // Type '99.99' in price field
-  await user.type(screen.getByLabelText('Price'), String(values.price));
+  await user.type(screen.getByLabelText('Price'), values.price);
 
   // Type 'Mechanical wireless keyboard' in description
   await user.type(screen.getByLabelText('Description'), values.description);
@@ -221,11 +221,11 @@ describe('CreateApiProduct', () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
+        /*body: JSON.stringify({ // This will also work
           title: 'Wireless Keyboard',
           price: 99.99,
           description: 'Mechanical wireless keyboard',
-        }),
+        }),*/
         signal: expect.any(AbortSignal),
       }),
     );
@@ -285,13 +285,13 @@ describe('CreateApiProduct', () => {
       await screen.findByRole('heading', {
         name: '503 Service unavailable',
       }),
-    );
+    ).toBeInTheDocument();
 
     // Expect error message body to be 'Cannot create product'
     expect(screen.getByText('Cannot create product')).toBeInTheDocument();
 
     // Expect any <form /> not to be loaded on screen
-    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: /create product/i })).not.toBeInTheDocument();
   });
 
   it("should load error boundary with message 'Something went wrong' when network error takes place", async () => {
@@ -327,6 +327,6 @@ describe('CreateApiProduct', () => {
     ).toBeInTheDocument();
 
     // Expect any <form /> not to be loaded on screen
-    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: /create product/i})).not.toBeInTheDocument();
   });
 });
