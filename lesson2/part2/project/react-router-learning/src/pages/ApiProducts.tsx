@@ -1,10 +1,13 @@
-import { useLoaderData, useSearchParams } from 'react-router';
+import { useLoaderData, useNavigation, useSearchParams } from 'react-router';
 import type ProductsLoader from '../loaders/productsLoader';
 
 const ApiProducts = () => {
   const { products, page, limit, total } =
     useLoaderData<typeof ProductsLoader>();
   const [, setSearchParams] = useSearchParams();
+  const navigation = useNavigation();
+
+  const isLoading = navigation.state === 'loading';
 
   const changePage = (page: number) => {
     setSearchParams((prev) => {
@@ -20,17 +23,20 @@ const ApiProducts = () => {
   return (
     <>
       <h1>API Products</h1>
-      <button disabled={page <= 1} onClick={() => changePage(page - 1)}>
+      <button
+        disabled={page <= 1 || isLoading}
+        onClick={() => changePage(page - 1)}
+      >
         Previous
       </button>
       <span style={{ padding: '20px' }}>Page {page}</span>
       <button
-        disabled={isNextButtonDisabled}
+        disabled={isNextButtonDisabled || isLoading}
         onClick={() => changePage(page + 1)}
       >
         Next
       </button>
-      <ul>
+      <ul aria-busy={isLoading} style={{ opacity: isLoading ? 0.5 : 1 }}>
         {products.map((product) => (
           <li key={product.id}>{product.title}</li>
         ))}
