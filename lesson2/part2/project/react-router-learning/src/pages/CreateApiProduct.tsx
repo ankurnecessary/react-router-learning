@@ -1,10 +1,13 @@
-import { Form, useActionData } from 'react-router';
+import { Form, useActionData, useNavigation } from 'react-router';
 import type { createProductAction } from '../actions/createProductAction';
 
 const CreateApiProduct = () => {
   const data = useActionData<typeof createProductAction>();
+  const navigation = useNavigation();
 
   const errors = data?.success === false ? data.errors : undefined;
+
+  const isBusy = navigation.state !== 'idle';
 
   return (
     <>
@@ -60,10 +63,16 @@ const CreateApiProduct = () => {
           )}
         </div>
 
-        <button type='submit'>Create product</button>
+        <button type='submit' disabled={isBusy}>
+          {navigation.state === 'submitting'
+            ? 'Creating product...'
+            : navigation.state === 'loading'
+              ? 'Finishing...'
+              : 'Create product'}
+        </button>
       </Form>
       {data?.success === true && (
-        <div style={{color: 'green', border: '4px solid green'}}>
+        <div style={{ color: 'green', border: '4px solid green' }}>
           <p>Submitted title: {String(data.product.title)}</p>
           <p>Submitted price: {String(data.product.price)}</p>
           <p>Submitted description: {String(data.product.description)}</p>
