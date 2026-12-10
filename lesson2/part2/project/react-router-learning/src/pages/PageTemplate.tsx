@@ -1,7 +1,10 @@
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useNavigation } from 'react-router';
 import NavigationDetails from './NavigationDetails';
 
 const PageTemplate = () => {
+  const navigation = useNavigation();
+  const isLoading = navigation.state === 'loading';
+
   return (
     <div>
       <nav style={{ display: 'flex', justifyContent: 'space-evenly' }}>
@@ -47,6 +50,7 @@ const PageTemplate = () => {
           Orders
         </NavLink>
       </nav>
+      {isLoading && (<p role='status'>Loading page...</p>)}
       <Outlet />
       <NavigationDetails />
     </div>
