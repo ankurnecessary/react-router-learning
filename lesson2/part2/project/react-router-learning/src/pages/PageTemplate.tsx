@@ -3,7 +3,8 @@ import NavigationDetails from './NavigationDetails';
 
 const PageTemplate = () => {
   const navigation = useNavigation();
-  const isLoading = navigation.state === 'loading';
+  const isLoading =
+    navigation.state === 'loading' && navigation.location.search.trim() === '';
 
   return (
     <div>
@@ -13,6 +14,7 @@ const PageTemplate = () => {
           className={({ isActive }) => (isActive ? 'active' : '')}
         >
           Home
+          {navigation.location?.pathname === '/' && <span>...</span>}
         </NavLink>
         <NavLink
           to='/products/api-products'
@@ -20,6 +22,8 @@ const PageTemplate = () => {
           end
         >
           API Products
+          {navigation.location?.pathname === '/products/api-products' &&
+            navigation.location.search.trim() === '' && <span>...</span>}
         </NavLink>
         <NavLink
           to='/products/api-products/new'
@@ -27,6 +31,9 @@ const PageTemplate = () => {
           end
         >
           Create API Products
+          {navigation.location?.pathname === '/products/api-products/new' && (
+            <span>...</span>
+          )}
         </NavLink>
         <NavLink
           to='/products'
@@ -34,6 +41,7 @@ const PageTemplate = () => {
           end
         >
           Products
+          {navigation.location?.pathname === '/products' && <span>...</span>}
         </NavLink>
         <NavLink
           to='/products/new'
@@ -41,6 +49,9 @@ const PageTemplate = () => {
           end
         >
           Create Product
+          {navigation.location?.pathname === '/products/new' && (
+            <span>...</span>
+          )}
         </NavLink>
         <NavLink
           to='/orders'
@@ -48,9 +59,10 @@ const PageTemplate = () => {
           end
         >
           Orders
+          {navigation.location?.pathname === '/orders' && <span>...</span>}
         </NavLink>
       </nav>
-      {isLoading && (<p role='status'>Loading page...</p>)}
+      {isLoading && <p role='status'>Loading page...</p>}
       <Outlet />
       <NavigationDetails />
     </div>
