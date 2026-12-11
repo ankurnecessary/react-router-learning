@@ -26,10 +26,11 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
   }
 
   if (Object.keys(errors).length > 0) {
+    // used `data(...)` because it will not fire up the parent route loaders
     return data({ success: false as const, errors }, { status: 400 });
   }
 
-  const response = await fetch('https://dummyjson.com/products/add', {
+  const response = await fetch('https://dummyjson.com/products/add?delay=3000', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
