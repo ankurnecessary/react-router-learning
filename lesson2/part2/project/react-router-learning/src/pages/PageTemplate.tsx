@@ -1,13 +1,16 @@
-import { NavLink, Outlet, useNavigation } from 'react-router';
+import { NavLink, Outlet, useLocation, useNavigation } from 'react-router';
 import NavigationDetails from './NavigationDetails';
 
 const PageTemplate = () => {
   const navigation = useNavigation();
+  const location = useLocation();
   const isLoading =
     navigation.state === 'loading' && navigation.location.search.trim() === '';
 
   return (
     <div>
+    <div>Old search string: {location.search}</div>
+    <div>New search string: {navigation.location?.search}</div>
       <nav style={{ display: 'flex', justifyContent: 'space-evenly' }}>
         <NavLink
           to='/'
