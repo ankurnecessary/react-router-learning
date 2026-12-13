@@ -1,6 +1,5 @@
 import { type RouteObject } from 'react-router';
 import Home from '../pages/Home';
-import PageTemplate from '../pages/PageTemplate';
 import SearchProducts from '../pages/SearchProducts';
 import LocationDetails from '../pages/LocationDetails';
 import OfferDetails from '../pages/OfferDetails';
@@ -11,10 +10,11 @@ import { productRoutes } from './productRoutes';
 import { orderRoutes } from './orderRoutes';
 import { legacyRoutes } from './legacyRoutes';
 import InitialLoadingPage from '../pages/InitialLoadingPage';
+import DataPageTemplate from '../pages/DataPageTemplate';
 
 export const routes: RouteObject[] = [
   {
-    Component: PageTemplate,
+    Component: DataPageTemplate,
     ErrorBoundary: AppErrorPage,
     HydrateFallback: InitialLoadingPage,
     children: [
