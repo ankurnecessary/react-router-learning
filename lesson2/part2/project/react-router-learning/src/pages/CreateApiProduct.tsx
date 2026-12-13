@@ -22,7 +22,7 @@ const CreateApiProduct = () => {
             aria-describedby={errors?.title ? 'title-error' : undefined}
           />
           {errors?.title && (
-            <p id='title-error' style={{ color: 'red' }}>
+            <p id='title-error' role='alert' style={{ color: 'red' }}>
               {errors.title}
             </p>
           )}
@@ -40,7 +40,7 @@ const CreateApiProduct = () => {
             aria-describedby={errors?.price ? 'price-error' : undefined}
           />
           {errors?.price && (
-            <p id='price-error' style={{ color: 'red' }}>
+            <p id='price-error' role='alert' style={{ color: 'red' }}>
               {errors.price}
             </p>
           )}
@@ -57,7 +57,7 @@ const CreateApiProduct = () => {
             }
           />
           {errors?.description && (
-            <p id='description-error' style={{ color: 'red' }}>
+            <p id='description-error' role='alert' style={{ color: 'red' }}>
               {errors.description}
             </p>
           )}
@@ -72,7 +72,11 @@ const CreateApiProduct = () => {
         </button>
       </Form>
       {data?.success === true && (
-        <div style={{ color: 'green', border: '4px solid green' }}>
+        <div
+          role='status'
+          style={{ color: 'green', border: '4px solid green' }}
+        >
+          <p>Product created sucessfully</p>
           <p>Submitted title: {String(data.product.title)}</p>
           <p>Submitted price: {String(data.product.price)}</p>
           <p>Submitted description: {String(data.product.description)}</p>
