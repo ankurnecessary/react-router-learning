@@ -215,7 +215,7 @@ describe('CreateApiProduct', () => {
 
     //***START: Alternative 1***
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://dummyjson.com/products/add',
+      'https://dummyjson.com/products/add?delay=3000',
       expect.objectContaining({
         method: 'POST',
         headers: {
@@ -233,7 +233,7 @@ describe('CreateApiProduct', () => {
 
     //***START: Alternative 2***
     const [url, options] = mockFetch.mock.calls[0];
-    expect(url).toBe('https://dummyjson.com/products/add');
+    expect(url).toBe('https://dummyjson.com/products/add?delay=3000');
     expect(JSON.parse(options?.body as string)).toEqual({
       price: 99.99,
       title: 'Wireless Keyboard',
@@ -272,7 +272,7 @@ describe('CreateApiProduct', () => {
 
     //***START: Alternative 2***
     const [url, options] = mockFetch.mock.calls[0];
-    expect(url).toBe('https://dummyjson.com/products/add');
+    expect(url).toBe('https://dummyjson.com/products/add?delay=3000');
     expect(JSON.parse(options?.body as string)).toEqual({
       price: 99.99,
       title: 'Wireless Keyboard',
@@ -313,7 +313,7 @@ describe('CreateApiProduct', () => {
 
     //***START: Alternative 2***
     const [url, options] = mockFetch.mock.calls[0];
-    expect(url).toBe('https://dummyjson.com/products/add');
+    expect(url).toBe('https://dummyjson.com/products/add?delay=3000');
     expect(JSON.parse(options?.body as string)).toEqual({
       price: 99.99,
       title: 'Wireless Keyboard',

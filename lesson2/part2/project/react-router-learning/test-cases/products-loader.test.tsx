@@ -33,7 +33,7 @@ describe('ApiProducts', () => {
     expect(screen.getByText('Product 2')).toBeInTheDocument();
 
     expect(mockProductsFetch).toHaveBeenCalledWith(
-      `https://dummyjson.com/products?limit=10&skip=0`,
+      `https://dummyjson.com/products?limit=10&skip=0&delay=3000`,
       expect.objectContaining({
         signal: expect.any(AbortSignal),
       }),
@@ -61,7 +61,7 @@ describe('ApiProducts', () => {
     expect(pathname + search).toBe('/products/api-products?page=2');
 
     expect(mockProductsFetch).toHaveBeenLastCalledWith(
-      'https://dummyjson.com/products?limit=10&skip=10',
+      'https://dummyjson.com/products?limit=10&skip=10&delay=3000',
       expect.objectContaining({
         signal: expect.any(AbortSignal),
       }),
@@ -85,7 +85,7 @@ describe('ApiProducts', () => {
     expect(pathname + search).toBe('/products/api-products?page=1');
 
     expect(mockProductsFetch).toHaveBeenLastCalledWith(
-      'https://dummyjson.com/products?limit=10&skip=0',
+      'https://dummyjson.com/products?limit=10&skip=0&delay=3000',
       expect.objectContaining({
         signal: expect.any(AbortSignal),
       }),
@@ -106,7 +106,7 @@ describe('ApiProducts', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(5);
 
     expect(mockProductsFetch).toHaveBeenLastCalledWith(
-      'https://dummyjson.com/products?limit=10&skip=20',
+      'https://dummyjson.com/products?limit=10&skip=20&delay=3000',
       expect.objectContaining({
         signal: expect.any(AbortSignal),
       }),
@@ -130,7 +130,7 @@ describe('ApiProducts', () => {
       expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
 
       expect(mockProductsFetch).toHaveBeenLastCalledWith(
-        'https://dummyjson.com/products?limit=10&skip=0',
+        'https://dummyjson.com/products?limit=10&skip=0&delay=3000',
         expect.objectContaining({
           signal: expect.any(AbortSignal),
         }),
