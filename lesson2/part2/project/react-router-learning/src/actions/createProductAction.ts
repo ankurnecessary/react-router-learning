@@ -30,18 +30,21 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
     return data({ success: false as const, errors }, { status: 400 });
   }
 
-  const response = await fetch('https://dummyjson.com/products/add?delay=3000', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
+  const response = await fetch(
+    'https://dummyjson.com/products/add?delay=3000',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title,
+        price,
+        description,
+      }),
+      signal: request.signal,
     },
-    body: JSON.stringify({
-      title,
-      price,
-      description,
-    }),
-    signal: request.signal,
-  });
+  );
 
   // Trying to induce error to test the error state
   // const response = new Response(JSON.stringify('Server error'), {
@@ -59,7 +62,7 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
   const product: {
     id: number;
     title: string;
-    price: string;
+    price: number;
     description: string;
   } = await response.json();
 
