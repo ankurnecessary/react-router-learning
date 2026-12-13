@@ -29,11 +29,21 @@ useNavigation().state - loading
 
 Q3. Why should we put a global navigation loading indicator inside PageTemplate rather than inside ApiProducts?
 
-A3. Because HydrateFallback works when we hard refresh a route. It shows the component against it when hydration is pending.
+A3. PageTemplate remains mounted during navigation, whereas ApiProducts will normally mount only after its awaited loader completes.If you put the loading indicator inside ApiProducts, it cannot render during that initial navigation because the component itself has not mounted.
 
 Q4. What is the fundamental difference between HydrateFallback and a loading indicator implemented using useNavigation()?
 
 A4. HydrateFallback works on browser refresh but useNavigation() works when we navigate between the pages of the application.
+
+### Feedback
+
+HydrateFallback is not restricted to browser refreshes. It can also be displayed when:
+
+- Opening an application URL directly.
+- Initially mounting a Data Router with pending loader data.
+- Initializing a memory router in an integration test.
+
+The distinction is initial router loading versus subsequent navigation.
 
 Q5. What is the potential problem with the following implementation?
 
@@ -48,9 +58,19 @@ Q5. What is the potential problem with the following implementation?
 A5. Button will not stay disabled during loading state. So if a user clicks this button during loading state then it may fire a new submission.
 disabled={navigation.state === 'submitting' || navigation.state === 'loading'} will be better.
 
+OR
+
+disabled={navigation.state !== 'idle'} will be better.
+
 Q6. When changing the page using setSearchParams(), why does navigation.state become loading even though we are not navigating to a different pathname?
 
 A6. setSearchParams() fires up the loader function of the route which changes navigation.state to loading.
+
+### Feedback
+
+Changing search parameters is itself a navigation, even when the pathname remains unchanged.
+
+Applicable loaders normally revalidate as a consequence of that navigation. They are not unconditionally invoked directly by setSearchParams().
 
 Q7. What is the difference between isActive and isPending in a NavLink?
 
@@ -93,18 +113,21 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
     return data({ success: false as const, errors }, { status: 400 });
   }
 
-  const response = await fetch('https://dummyjson.com/products/add?delay=3000', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
+  const response = await fetch(
+    'https://dummyjson.com/products/add?delay=3000',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title,
+        price,
+        description,
+      }),
+      signal: request.signal,
     },
-    body: JSON.stringify({
-      title,
-      price,
-      description,
-    }),
-    signal: request.signal,
-  });
+  );
 
   // Trying to induce error to test the error state
   // const response = new Response(JSON.stringify('Server error'), {
@@ -122,7 +145,7 @@ export const createProductAction = async ({ request }: ActionFunctionArgs) => {
   const product: {
     id: number;
     title: string;
-    price: string;
+    price: number;
     description: string;
   } = await response.json();
 
@@ -254,7 +277,7 @@ const CreateApiProduct = () => {
             aria-describedby={errors?.title ? 'title-error' : undefined}
           />
           {errors?.title && (
-            <p id='title-error' style={{ color: 'red' }}>
+            <p id='title-error' role='alert' style={{ color: 'red' }}>
               {errors.title}
             </p>
           )}
@@ -272,7 +295,7 @@ const CreateApiProduct = () => {
             aria-describedby={errors?.price ? 'price-error' : undefined}
           />
           {errors?.price && (
-            <p id='price-error' style={{ color: 'red' }}>
+            <p id='price-error' role='alert' style={{ color: 'red' }}>
               {errors.price}
             </p>
           )}
@@ -289,7 +312,7 @@ const CreateApiProduct = () => {
             }
           />
           {errors?.description && (
-            <p id='description-error' style={{ color: 'red' }}>
+            <p id='description-error' role='alert' style={{ color: 'red' }}>
               {errors.description}
             </p>
           )}
@@ -304,7 +327,11 @@ const CreateApiProduct = () => {
         </button>
       </Form>
       {data?.success === true && (
-        <div style={{ color: 'green', border: '4px solid green' }}>
+        <div
+          role='status'
+          style={{ color: 'green', border: '4px solid green' }}
+        >
+          <p>Product created sucessfully</p>
           <p>Submitted title: {String(data.product.title)}</p>
           <p>Submitted price: {String(data.product.price)}</p>
           <p>Submitted description: {String(data.product.description)}</p>
@@ -323,7 +350,6 @@ export default CreateApiProduct;
 
 import { type RouteObject } from 'react-router';
 import Home from '../pages/Home';
-import PageTemplate from '../pages/PageTemplate';
 import SearchProducts from '../pages/SearchProducts';
 import LocationDetails from '../pages/LocationDetails';
 import OfferDetails from '../pages/OfferDetails';
@@ -334,10 +360,11 @@ import { productRoutes } from './productRoutes';
 import { orderRoutes } from './orderRoutes';
 import { legacyRoutes } from './legacyRoutes';
 import InitialLoadingPage from '../pages/InitialLoadingPage';
+import DataPageTemplate from '../pages/DataPageTemplate';
 
 export const routes: RouteObject[] = [
   {
-    Component: PageTemplate,
+    Component: DataPageTemplate,
     ErrorBoundary: AppErrorPage,
     HydrateFallback: InitialLoadingPage,
     children: [
@@ -373,10 +400,12 @@ import ProductsLayout from '../pages/ProductsLayout';
 import RenderErrorDemo from '../pages/RenderErrorDemo';
 import { createProductAction } from '../actions/createProductAction';
 import CreateApiProduct from '../pages/CreateApiProduct';
+import InitialLoadingPage from '../pages/InitialLoadingPage';
 
 export const productRoutes: RouteObject = {
   path: 'products',
   Component: ProductsLayout,
+  HydrateFallback: InitialLoadingPage,
   ErrorBoundary: ProductErrorPage,
   children: [
     { index: true, Component: Products },
