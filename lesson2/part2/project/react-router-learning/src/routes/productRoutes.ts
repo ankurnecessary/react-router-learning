@@ -12,10 +12,12 @@ import ProductsLayout from '../pages/ProductsLayout';
 import RenderErrorDemo from '../pages/RenderErrorDemo';
 import { createProductAction } from '../actions/createProductAction';
 import CreateApiProduct from '../pages/CreateApiProduct';
+import InitialLoadingPage from '../pages/InitialLoadingPage';
 
 export const productRoutes: RouteObject = {
   path: 'products',
   Component: ProductsLayout,
+  HydrateFallback: InitialLoadingPage,
   ErrorBoundary: ProductErrorPage,
   children: [
     { index: true, Component: Products },
