@@ -66,6 +66,14 @@ Q6. When changing the page using setSearchParams(), why does navigation.state be
 
 A6. setSearchParams() fires up the loader function of the route which changes navigation.state to loading.
 
+Q7. Why does a loading indicator inside ApiProducts work during pagination but not during initial client-side navigation from Orders to API Products?
+
+A7. First of all we have set the loading indication on ApiProducts in form of disabled buttons and by decreasing the opacity of the list. When we paginate between the pages on ApiProducts, list was already loaded. So we can see the UI differences. But in case of navigation from Orders to API products we don't have that list visible, that is the reason that loading indicator inside ApiProducts is not visible.
+
+Q8. Suppose a payment request succeeds on the backend, but the frontend encounters a network error. When retrying the same payment, should the frontend generate a new idempotency key or reuse the original one? Why?
+
+A8. It should use the existing idempotency key because it will help backend to identify that this request is an old request and not the new one.
+
 ### Feedback
 
 Changing search parameters is itself a navigation, even when the pathname remains unchanged.
